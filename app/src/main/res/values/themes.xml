@@ -6,7 +6,7 @@
       single accent marking restricted state.
     -->
     <style name="Theme.DataGate" parent="@android:style/Theme.DeviceDefault.Light.DarkActionBar">
-        <item name="android:colorAccent">@color/anubis_malachite</item>
+        <item name="android:colorAccent">@color/accent_ui</item>
     </style>
 
     <style name="Theme.DataGate.Splash" parent="Theme.DataGate">

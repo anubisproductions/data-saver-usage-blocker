@@ -34,6 +34,9 @@
       of competing for meaning.
     -->
     <color name="accent_restricted">@color/anubis_malachite</color>
+    <!-- The one accent the data UI uses. Split out from the brand value so the night
+         qualifier can lift its luminance without moving the brand colour itself. -->
+    <color name="accent_ui">@color/anubis_malachite</color>
     <color name="bar_background_share">@color/anubis_carnelian</color>
     <!-- Matches the logo's own backdrop rather than a studio colour. Anything else
          frames the mark in a coloured disc and reads as the logo being clipped. -->

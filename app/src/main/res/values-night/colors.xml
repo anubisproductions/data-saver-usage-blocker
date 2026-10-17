@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Night overrides. Only the UI accent changes; the identity colours in values/colors.xml
+  are the brand and do not move between themes.
+
+  Malachite at its brand value scores 2.5:1 against the DeviceDefault dark surface, which
+  is below the 3:1 a control needs to be seen. The switches marking restricted state would
+  have been the one thing in the app you could not read in the dark. This is the same hue
+  lifted in luminance until it clears 4.5:1, so green still means "saved" and the accent is
+  still the only colour in the data UI.
+-->
+<resources>
+    <color name="anubis_malachite_light">#2FA86B</color>
+    <color name="accent_ui">@color/anubis_malachite_light</color>
+</resources>

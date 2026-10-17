@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The dark counterpart of Theme.DataGate, selected by the system's night setting.
+
+  Re-parenting is the whole change. The layouts carry no colours of their own and nothing
+  in Kotlin sets one, so every surface and text colour comes from the platform theme and
+  follows automatically. Using the platform's DayNight parent instead was not an option:
+  Theme.DeviceDefault.DayNight needs API 29 and this ships to API 24, and AppCompat's
+  DayNight would mean taking on appcompat, which would end the single-dependency claim the
+  listing and the F-Droid recipe both make.
+
+  Theme.DataGate.Splash is not repeated here. It inherits this parent automatically, and
+  its background must stay the logo's own backdrop in both themes, otherwise the circular
+  mask stops cutting backdrop against backdrop and the mark reads as clipped.
+-->
+<resources>
+    <style name="Theme.DataGate" parent="@android:style/Theme.DeviceDefault">
+        <item name="android:colorAccent">@color/accent_ui</item>
+    </style>
+</resources>
