@@ -76,6 +76,10 @@
     <string name="set_bundle_message">Size in MB. Leave empty to hide the gauge.</string>
     <string name="rate_title">Rate this app</string>
     <string name="rate_message">%1$s saved so far. If this has been useful, a rating helps other people find it.</string>
+    <!-- Used when the engine has never been switched on, so there is no figure to quote.
+         The ask still happens: someone who only uses the measuring half has still kept
+         the app a week and still has an opinion worth recording. -->
+    <string name="rate_message_plain">If this has been useful, a rating helps other people find it.</string>
     <string name="rate_yes">Rate</string>
     <string name="rate_later">Not now</string>
     <string name="action_cancel">Cancel</string>

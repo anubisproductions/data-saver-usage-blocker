@@ -62,9 +62,10 @@ class MainActivity : Activity() {
         /**
          * How long someone must have been *using* the app before it asks for a rating.
          *
-         * Using means blocking is on and working, not that the app is installed: the clock
-         * starts at the first render with the engine running, because that is the first
-         * moment the app has done anything for them.
+         * The clock starts at the first render, whether or not the engine is running. It
+         * used to start only once blocking was on, which quietly excluded everyone who
+         * installed the app to see where their data goes and never switched blocking on.
+         * They have still kept it a week and still have a view worth recording.
          *
          * The first version gated on megabytes saved alone, which on a phone with a heavy
          * background app is reached in about two hours - so the prompt would land on day one,
@@ -389,7 +390,10 @@ class MainActivity : Activity() {
         val on = BlockVpnService.isRunning
         val saved = if (on) Budget.totalEstimatedSaved(this, blocked) else 0L
         savedTotal.text = if (on) UsageRepository.formatBytes(saved) else "—"
-        if (on) maybeAskForReview(saved)
+        // Asked whether or not the engine is running. Gating this on `on` meant anyone who
+        // installed the app to see where their data goes, and never switched blocking on,
+        // could never be asked at all. Those users have still kept it a week.
+        maybeAskForReview(if (on) saved else 0L)
 
         master.isChecked = on
         masterState.setText(
@@ -465,7 +469,6 @@ class MainActivity : Activity() {
         }
         if (now - firstSeen < REVIEW_AFTER_MS) return
         if (now < prefs.getLong(KEY_REVIEW_SNOOZED_UNTIL, 0L)) return
-        if (savedBytes < REVIEW_MIN_SAVED_BYTES) return
 
         // Renders are frequent; without this the dialog would be rebuilt behind itself.
         if (reviewDialogShowing || isFinishing || isDestroyed) return
@@ -473,8 +476,12 @@ class MainActivity : Activity() {
 
         AlertDialog.Builder(this)
             .setTitle(R.string.rate_title)
-            .setMessage(getString(R.string.rate_message,
-                UsageRepository.formatBytes(savedBytes)))
+            .setMessage(
+                // Quote a figure only when there is one worth quoting. Below the floor the
+                // number reads as trivial and argues against the thing it is asking for.
+                if (savedBytes >= REVIEW_MIN_SAVED_BYTES)
+                    getString(R.string.rate_message, UsageRepository.formatBytes(savedBytes))
+                else getString(R.string.rate_message_plain))
             .setPositiveButton(R.string.rate_yes) { _, _ ->
                 prefs.edit().putBoolean(KEY_REVIEW_ASKED, true).apply()
                 openStoreListing()
