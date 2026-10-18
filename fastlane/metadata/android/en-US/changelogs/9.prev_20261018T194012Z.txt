@@ -1,0 +1,7 @@
+• The app follows your system dark theme. Everything that was readable in daylight is
+  readable at night, including the restriction switches, which needed their own colour
+  because the stock green is too dark to see on a black background.
+• The rating prompt now appears after a week whether or not you ever switched blocking
+  on. It used to require the blocking engine to be running, so anyone who installed the
+  app only to see where their data goes was never asked.
+• Fixed the usage bars rendering in the wrong colour on Samsung phones in dark mode.

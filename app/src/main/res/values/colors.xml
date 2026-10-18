@@ -15,6 +15,11 @@
     <color name="anubis_lapis">#1E4E8C</color>
     <color name="anubis_carnelian">#B43A2E</color>
     <color name="anubis_malachite">#1F7A4D</color>
+    <!-- The same hue lifted in luminance for dark surfaces. Brand malachite scores 2.5:1
+         against the dark DeviceDefault ground, under the 3:1 a control needs; this clears
+         4.5:1. Declared here rather than only in values-night so it resolves in every
+         configuration, which is what MissingDefaultResource is about. -->
+    <color name="anubis_malachite_light">#2FA86B</color>
     <!-- The generated icon tile's own surface, sampled from it. The adaptive
          background layer uses it so the cut-out dial sits on the colour it was
          drawn against and the crop leaves no visible square. -->
