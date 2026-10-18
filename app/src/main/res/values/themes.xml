@@ -7,6 +7,9 @@
     -->
     <style name="Theme.DataGate" parent="@android:style/Theme.DeviceDefault.Light.DarkActionBar">
         <item name="android:colorAccent">@color/accent_ui</item>
+        <!-- Set for the same reason as the night theme: this is the attribute that actually
+             tints the bars and switches on some vendor skins. -->
+        <item name="android:colorControlActivated">@color/accent_ui</item>
     </style>
 
     <style name="Theme.DataGate.Splash" parent="Theme.DataGate">

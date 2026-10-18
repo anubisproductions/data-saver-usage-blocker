@@ -38,14 +38,23 @@
             android:maxLines="1"
             android:textSize="12sp" />
 
-        <!-- Proportion of this app's traffic that was background, not the share of screen width -->
+        <!--
+             Proportion of this app's traffic that was background, not the share of screen width.
+
+             progressTint is set on the view rather than left to the theme. colorAccent and
+             colorControlActivated are both set on Theme.DataGate and both are ignored here by
+             One UI in night mode: measured on a Samsung, the bar came out #387AFF, the vendor
+             blue, while the same build in day mode gave the malachite #1F7A4D. Tinting the view
+             is the only thing that survives a vendor skin.
+        -->
         <ProgressBar
             android:id="@+id/bg_bar"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
             android:layout_height="4dp"
             android:layout_marginTop="4dp"
-            android:max="100" />
+            android:max="100"
+            android:progressTint="@color/accent_ui" />
     </LinearLayout>
 
     <LinearLayout
