@@ -1,0 +1,1 @@
+• An Other apps entry in Settings, with our puzzle game Hashi. It opens a store listing and nothing else - this app still holds no internet permission.

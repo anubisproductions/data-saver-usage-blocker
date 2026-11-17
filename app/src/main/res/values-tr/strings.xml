@@ -93,6 +93,7 @@ Listede “%1$s” öğesini bulup açın, sonra Geri’ye basarak buraya dönü
     <string name="settings_language">Dil</string>
     <string name="settings_check_update">Güncellemeleri denetle</string>
     <string name="settings_source">Kaynak kodu</string>
+    <string name="settings_other_apps">Diğer uygulamalar</string>
     <string name="language_system">Telefon dili</string>
 
     <!-- First-run activation and empty states: FINDINGS.md F9, F10, F3 -->

@@ -93,6 +93,7 @@ Cari “%1$s” di daftar lalu nyalakan, kemudian tekan Kembali untuk kembali ke
     <string name="settings_language">Bahasa</string>
     <string name="settings_check_update">Periksa pembaruan</string>
     <string name="settings_source">Kode sumber</string>
+    <string name="settings_other_apps">Aplikasi lain</string>
     <string name="language_system">Bahasa ponsel</string>
 
     <!-- First-run activation and empty states: FINDINGS.md F9, F10, F3 -->

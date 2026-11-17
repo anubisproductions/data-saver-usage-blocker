@@ -108,6 +108,7 @@ Look for “%1$s” in the list and switch it on, then press Back to return here
     <string name="settings_language">Language</string>
     <string name="settings_check_update">Check for updates</string>
     <string name="settings_source">Source code</string>
+    <string name="settings_other_apps">Other apps</string>
     <string name="language_system">Phone language</string>
 
     <!-- First-run activation and empty states: FINDINGS.md F9, F10, F3 -->

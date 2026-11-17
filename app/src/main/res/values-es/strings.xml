@@ -96,6 +96,7 @@ Busca «%1$s» en la lista y actívalo, luego pulsa Atrás para volver aquí. No
     <string name="settings_language">Idioma</string>
     <string name="settings_check_update">Buscar actualizaciones</string>
     <string name="settings_source">Código fuente</string>
+    <string name="settings_other_apps">Otras apps</string>
     <string name="language_system">Idioma del teléfono</string>
 
     <!-- First-run activation and empty states: FINDINGS.md F9, F10, F3 -->

@@ -874,6 +874,7 @@ class MainActivity : Activity() {
             getString(R.string.settings_notification),
             getString(R.string.settings_check_update),
             getString(R.string.settings_source),
+            getString(R.string.settings_other_apps),
             version,
         )
         AlertDialog.Builder(this)
@@ -888,11 +889,68 @@ class MainActivity : Activity() {
                     1 -> openNotificationSettings()
                     2 -> openStoreListing()
                     3 -> openSourceCode()
-                    // 4 is the version line: readable, not actionable.
+                    4 -> showOtherApps()
+                    // 5 is the version line: readable, not actionable.
                 }
             }
             .setNegativeButton(R.string.action_cancel, null)
             .show()
+    }
+
+    /**
+     * The cross-promotion card: our other apps, one tile each.
+     *
+     * setView rather than setItems because setItems draws text rows and a tile needs its
+     * icon beside the name.
+     *
+     * It lives behind a Settings entry on purpose, and it is the only surface that gets
+     * it. A row on the rate prompt was specified and dropped: Play's ads declaration
+     * exempts "a plain 'More Apps' section in the main menu" but counts a banner or wall
+     * the app raises by itself as a house ad, and a "Contains ads" badge would cost this
+     * listing the one claim it is built on. See OTHER_APPS_SPEC.md.
+     */
+    private fun showOtherApps() {
+        val apps = OtherApps.forHost(this)
+        if (apps.isEmpty()) return
+
+        // The dialog title sits tight against the first row without this.
+        val topPad = (8 * resources.displayMetrics.density).toInt()
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, topPad, 0, 0)
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.settings_other_apps)
+            .setView(container)
+            .setNegativeButton(R.string.action_cancel, null)
+            .create()
+
+        for (app in apps) {
+            val row = layoutInflater.inflate(R.layout.row_other_app, container, false)
+            row.findViewById<ImageView>(R.id.icon).setImageResource(app.icon)
+            row.findViewById<TextView>(R.id.label).text = app.name
+            row.setOnClickListener {
+                dialog.dismiss()
+                openOtherApp(app)
+            }
+            container.addView(row)
+        }
+        dialog.show()
+    }
+
+    /**
+     * A plain ACTION_VIEW on the https listing, and deliberately not the store-aware path
+     * openStoreListing() takes. That one answers "where did you install *this* app from"
+     * and routes Samsung installs to samsungapps://. The app on the other end of this tile
+     * is on Play and nowhere else, so there is nothing to route.
+     *
+     * No browser is guaranteed to exist, which is the usual reason a row like this crashes.
+     */
+    private fun openOtherApp(app: OtherApp) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(OtherApps.storeUrl(app.pkg)))
+        runCatching { startActivity(intent) }.onFailure {
+            Toast.makeText(this, R.string.toast_settings_failed, Toast.LENGTH_SHORT).show()
+        }
     }
 
     /**

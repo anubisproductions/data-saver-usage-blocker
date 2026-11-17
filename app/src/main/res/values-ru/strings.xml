@@ -102,6 +102,7 @@
     <string name="settings_language">Язык</string>
     <string name="settings_check_update">Проверить обновления</string>
     <string name="settings_source">Исходный код</string>
+    <string name="settings_other_apps">Другие приложения</string>
     <string name="language_system">Язык телефона</string>
 
     <!-- First-run activation and empty states: FINDINGS.md F9, F10, F3 -->
