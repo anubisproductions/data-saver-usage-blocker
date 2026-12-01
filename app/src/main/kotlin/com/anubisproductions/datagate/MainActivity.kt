@@ -37,6 +37,8 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.text.BidiFormatter
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 /**
  * Measure, then block, in one place.
@@ -115,6 +117,36 @@ class MainActivity : Activity() {
 
     private var report: UsageReport? = null
     private var shown: List<AppUsage> = emptyList()
+
+    /**
+     * Everything that touches NetworkStatsManager runs here, never on the main thread.
+     *
+     * `querySummary` is a Binder call into the system stats service and its latency is not
+     * predictable - it depends on how much history the service has to walk, not on our
+     * query. Budget.totalEstimatedSaved makes one per blocked app, so a user with twenty
+     * rules made twenty blocking system calls before the header could draw.
+     *
+     * Play vitals, 2026-11-30: 1.82% user-perceived ANR against Google's 0.47% threshold,
+     * seven clusters, every one of them inside UsageRepository. The sample device was a
+     * Huawei P smart 2020 on API 29 - mid-range hardware, which is who this app is for.
+     *
+     * Single-threaded on purpose: these queries are only ever refreshing the same figures,
+     * so running them in parallel would race to write the same fields for no gain.
+     */
+    private val stats: ExecutorService = Executors.newSingleThreadExecutor()
+    private val ui = Handler(Looper.getMainLooper())
+
+    /**
+     * Saved bytes per blocked package, computed off-thread.
+     *
+     * A map rather than a total because there were two main-thread call sites, not one.
+     * The header wanted the sum; the adapter's getView wanted one package's figure and so
+     * made a Binder call per visible restricted row, on every bind, while scrolling. One
+     * computation now feeds both, and neither reader can reach NetworkStatsManager.
+     */
+    private var savedPer: Map<String, Long> = emptyMap()
+
+    private fun savedTotalBytes(): Long = savedPer.values.sum()
 
     /**
      * What a full row of the usage bar represents, in bytes.
@@ -200,7 +232,8 @@ class MainActivity : Activity() {
                     if (!engineUp) {
                         getString(R.string.restricted_inactive)
                     } else {
-                        val saved = Budget.estimatedSavedFor(this@MainActivity, a.packageName)
+                        // Read, never computed: this is getView. See savedPer.
+                        val saved = savedPer[a.packageName] ?: 0L
                         if (saved > 0) {
                             getString(R.string.row_restricted_saved,
                                 getString(R.string.restricted),
@@ -289,9 +322,11 @@ class MainActivity : Activity() {
         // Re-render whenever the engine starts or stops, rather than only when we happen
         // to be drawing. Posted to the main thread: the callback fires from the service.
         BlockVpnService.onStateChange = {
-            Handler(Looper.getMainLooper()).post {
-                report?.let { renderHeader(it) }
-                adapter.notifyDataSetChanged()
+            ui.post {
+                // Starting or stopping the engine changes what the saved figure means, so
+                // recompute it rather than redraw a stale one. refreshSaved() re-renders
+                // the header and the rows when it lands.
+                if (!isFinishing && !isDestroyed) refreshSaved()
             }
         }
         // Bank any enforcement window left open by a reboot before anything reads the
@@ -314,6 +349,15 @@ class MainActivity : Activity() {
         // list with no obvious reason, and typing again appended to what was already there -
         // "chromechrome", and an empty list. FINDINGS.md F7.
         search.text?.clear()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        // A queued query holds a Context reference and would post into a dead window.
+        // shutdownNow interrupts the in-flight one; the posted callbacks check isDestroyed
+        // anyway, because an interrupt does not unblock a Binder transaction.
+        ui.removeCallbacksAndMessages(null)
+        stats.shutdownNow()
     }
 
     // ------------------------------------------------------------------ onboarding
@@ -346,12 +390,58 @@ class MainActivity : Activity() {
 
     // ------------------------------------------------------------------ data
 
+    /**
+     * Both halves of this were main-thread Binder calls and both produced ANRs:
+     * UsageRepository.load at launch ("no focused window") and totalEstimatedSaved on
+     * every refresh. They are done together on one worker so the UI updates once rather
+     * than twice, and so the saved figure can never be drawn from a different cycle than
+     * the usage it is quoted beside.
+     *
+     * `blocked` is snapshotted here, on the main thread. Iterating the live set from the
+     * worker while a toggle mutates it is a ConcurrentModificationException waiting for a
+     * user with fast fingers.
+     */
     private fun reload() {
         val start = UsageRepository.cycleStart(Budget.resetDay(this))
-        val r = UsageRepository.load(this, start) ?: return
-        report = r
-        applyFilter()
-        renderHeader(r)
+        val snapshot = blocked.toSet()
+        val running = BlockVpnService.isRunning
+        stats.execute {
+            val r = UsageRepository.load(this, start)
+            val per = savedFor(running, snapshot)
+            ui.post {
+                if (isFinishing || isDestroyed) return@post
+                savedPer = per
+                if (r != null) {
+                    report = r
+                    applyFilter()
+                }
+                report?.let { renderHeader(it) }
+                adapter.notifyDataSetChanged()
+            }
+        }
+    }
+
+    /** Binder calls, one per blocked package. Worker thread only. */
+    private fun savedFor(running: Boolean, snapshot: Set<String>): Map<String, Long> =
+        if (!running) emptyMap()
+        else snapshot.associateWith { Budget.estimatedSavedFor(this, it) }
+
+    /**
+     * Recompute the saved figure alone, for when rules changed but the usage report did
+     * not. Same thread rule as reload(): the sum is Binder calls all the way down.
+     */
+    private fun refreshSaved() {
+        val snapshot = blocked.toSet()
+        val running = BlockVpnService.isRunning
+        stats.execute {
+            val per = savedFor(running, snapshot)
+            ui.post {
+                if (isFinishing || isDestroyed) return@post
+                savedPer = per
+                report?.let { renderHeader(it) }
+                adapter.notifyDataSetChanged()
+            }
+        }
     }
 
     private fun renderHeader(r: UsageReport) {
@@ -388,7 +478,10 @@ class MainActivity : Activity() {
         backgroundTotal.text = UsageRepository.formatBytes(r.totalBackground)
 
         val on = BlockVpnService.isRunning
-        val saved = if (on) Budget.totalEstimatedSaved(this, blocked) else 0L
+        // Read, never computed. The sum behind this is Binder calls per blocked app and
+        // this method runs on every refresh, on every filter change and from the service's
+        // state callback. refreshSaved() keeps it current off-thread.
+        val saved = if (on) savedTotalBytes() else 0L
         savedTotal.text = if (on) UsageRepository.formatBytes(saved) else "—"
         // Asked whether or not the engine is running. Gating this on `on` meant anyone who
         // installed the app to see where their data goes, and never switched blocking on,
@@ -845,8 +938,13 @@ class MainActivity : Activity() {
         postRefresh()
     }
 
+    /**
+     * Called after a rule changes. The delay is there because the engine needs a moment to
+     * settle before its state reads true; what happens after it is now a background
+     * recompute rather than a header draw that blocked on twenty system calls.
+     */
     private fun postRefresh() {
-        Handler(Looper.getMainLooper()).postDelayed({ report?.let { renderHeader(it) } }, 700)
+        ui.postDelayed({ if (!isFinishing && !isDestroyed) refreshSaved() }, 700)
     }
 
     // ------------------------------------------------------------------ settings menu
