@@ -146,6 +146,15 @@ class MainActivity : Activity() {
      */
     private var savedPer: Map<String, Long> = emptyMap()
 
+    /**
+     * Whether anything on screen has come from a live query yet.
+     *
+     * False means the dashboard is showing the cached placeholder from the last launch and
+     * may still be painted over. Once true it never goes back: a stale figure may precede
+     * a real one, never follow it. See primeFromCache().
+     */
+    private var liveDrawn = false
+
     private fun savedTotalBytes(): Long = savedPer.values.sum()
 
     /**
@@ -332,6 +341,10 @@ class MainActivity : Activity() {
         // Bank any enforcement window left open by a reboot before anything reads the
         // savings figure. Cheap, and it has to happen whether or not the engine is up. F8.
         Budget.reconcile(this, blocked)
+        // Arms the periodic check on installs that predate it, and clears a stale warning
+        // if the engine came back without us hearing about it. Cheap: prefs and an alarm.
+        EnforcementWatch.check(this)
+        if (blocked.isNotEmpty() && EnforcementWatch.desired(this)) EnforcementWatch.schedule(this)
         if (UsageRepository.hasAccess(this)) {
             onboarding.visibility = View.GONE
             dashboard.visibility = View.VISIBLE
@@ -380,6 +393,25 @@ class MainActivity : Activity() {
             .show()
     }
 
+    /**
+     * Android's VPN settings, where always-on lives. There is no API to set it for the
+     * user - it is a system toggle, by design - so the most the app can do is land them on
+     * the right screen and stop asking.
+     *
+     * The snooze is written here rather than on return, because whether they switched it on
+     * is not observable: if they did, the next engine start reports isAlwaysOn() and the
+     * banner is gone for good; if they did not, a week's quiet is the right answer.
+     */
+    private fun openVpnSettings() {
+        EnforcementWatch.snoozeAlwaysOnPrompt(this)
+        val ok = listOf(
+            Intent(Settings.ACTION_VPN_SETTINGS),
+            Intent(Settings.ACTION_SETTINGS),
+        ).any { runCatching { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess }
+        if (!ok) Toast.makeText(this, R.string.toast_settings_failed, Toast.LENGTH_SHORT).show()
+        renderBanner()
+    }
+
     private fun jumpToUsageAccess() {
         val ok = listOf(
             Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
@@ -405,11 +437,14 @@ class MainActivity : Activity() {
         val start = UsageRepository.cycleStart(Budget.resetDay(this))
         val snapshot = blocked.toSet()
         val running = BlockVpnService.isRunning
+        primeFromCache(start)
         stats.execute {
             val r = UsageRepository.load(this, start)
             val per = savedFor(running, snapshot)
+            if (r != null) UsageCache.save(this, r, per)
             ui.post {
                 if (isFinishing || isDestroyed) return@post
+                liveDrawn = true
                 savedPer = per
                 if (r != null) {
                     report = r
@@ -417,6 +452,54 @@ class MainActivity : Activity() {
                 }
                 report?.let { renderHeader(it) }
                 adapter.notifyDataSetChanged()
+            }
+        }
+    }
+
+    /**
+     * Draw the figures from the last launch while the live query runs behind them.
+     *
+     * v0.11 took NetworkStatsManager off the main thread, which is what stopped the ANRs.
+     * It did not make the query faster - it is a Binder call whose latency tracks the
+     * device, and every ANR-affected device in vitals was a budget phone. Off the main
+     * thread, that cost is no longer a crash; it is a second or more of "0 B" and an empty
+     * list, which reads as a broken app to the people most likely to see it.
+     *
+     * Queued on the same single-threaded executor as the live query and always before it,
+     * so the ordering is free: placeholder first, real figures when they arrive. Nothing
+     * here queries NetworkStats - it reads a file and asks PackageManager for icons, which
+     * is the cheap half of a load.
+     *
+     * [liveDrawn] guards the post rather than the dispatch. The executor cannot reorder these
+     * two, but the service's state callback can land a refreshSaved() between them, and
+     * once anything real has been drawn the cache must never paint over it.
+     */
+    private fun primeFromCache(start: Long) {
+        if (liveDrawn) return
+        stats.execute {
+            val snap = UsageCache.load(this, start) ?: return@execute
+
+            // Stage one: the header, from stored longs alone. No PackageManager, so it is
+            // on screen long before the rows can be. This is the whole win - see
+            // UsageCache.Snapshot.headerReport for the measurement that found it.
+            val header = snap.headerReport()
+            ui.post {
+                if (isFinishing || isDestroyed || liveDrawn) return@post
+                renderHeader(header, live = false)
+            }
+
+            // Stage two: the rows, which need labels and icons and so have to wait for
+            // PackageManager. Still ahead of the live query, which pays this same cost
+            // after its NetworkStats call rather than before.
+            val cached = UsageCache.rehydrate(this, snap)
+            val per = if (BlockVpnService.isRunning) snap.savedPer() else emptyMap()
+            ui.post {
+                if (isFinishing || isDestroyed || liveDrawn) return@post
+                savedPer = per
+                report = cached
+                // applyFilter() redraws the list itself; the header is the other half.
+                applyFilter()
+                renderHeader(cached, live = false)
             }
         }
     }
@@ -438,13 +521,22 @@ class MainActivity : Activity() {
             ui.post {
                 if (isFinishing || isDestroyed) return@post
                 savedPer = per
-                report?.let { renderHeader(it) }
+                // The saved figure this recomputes is real, but the totals beside it may
+                // still be the cached placeholder, so the header is only live once a live
+                // report has landed. Nothing else here cares; the review ask does.
+                report?.let { renderHeader(it, live = liveDrawn) }
                 adapter.notifyDataSetChanged()
             }
         }
     }
 
-    private fun renderHeader(r: UsageReport) {
+    /**
+     * [live] is false only while the cached placeholder is on screen. It gates the review
+     * ask: quoting a saved figure in a dialog that opens over numbers the screen behind it
+     * has not finished loading is a worse moment than the one we get by waiting a second,
+     * and this app gets exactly one such moment.
+     */
+    private fun renderHeader(r: UsageReport, live: Boolean = true) {
         cycleUsed.text = UsageRepository.formatBytes(r.totalMobile)
 
         // The headline is mobile only, because that is the number that costs money. But a
@@ -486,7 +578,7 @@ class MainActivity : Activity() {
         // Asked whether or not the engine is running. Gating this on `on` meant anyone who
         // installed the app to see where their data goes, and never switched blocking on,
         // could never be asked at all. Those users have still kept it a week.
-        maybeAskForReview(if (on) saved else 0L)
+        if (live) maybeAskForReview(if (on) saved else 0L)
 
         master.isChecked = on
         masterState.setText(
@@ -616,6 +708,24 @@ class MainActivity : Activity() {
                 R.string.banner_silent_body,
                 R.string.banner_silent_action,
             ) { openNotificationSettings() }
+
+            /*
+             * Last, because it is the only banner that asks for something while nothing is
+             * wrong. Everything above is a state the user needs to leave; this is a state
+             * they could improve.
+             *
+             * F18: the engine was down for 23 hours after a Play update and the app said
+             * nothing. Always-on is Android's own answer to that - the system restarts the
+             * service rather than us hoping a broadcast arrives - so it is worth one ask.
+             * It stops asking by itself once set, because isAlwaysOn() then reports true.
+             */
+            BlockVpnService.isRunning &&
+                !BlockVpnService.alwaysOn &&
+                EnforcementWatch.alwaysOnPromptDue(this) -> showBanner(
+                R.string.banner_always_on_title,
+                R.string.banner_always_on_body,
+                R.string.banner_always_on_action,
+            ) { openVpnSettings() }
 
             else -> banner.visibility = View.GONE
         }
@@ -971,6 +1081,11 @@ class MainActivity : Activity() {
             getString(R.string.settings_language) + "\n" + currentLanguageLabel(),
             getString(R.string.settings_notification),
             getString(R.string.settings_check_update),
+            // Same destination as "Check for updates", deliberately. PROJECT.md, decided
+            // 2026-10-23: people who want to rate should not have to wait for the prompt
+            // or hunt for us in Play, and the row that already opens our listing does not
+            // read as the place to do it.
+            getString(R.string.rate_title),
             getString(R.string.settings_source),
             getString(R.string.settings_other_apps),
             version,
@@ -986,9 +1101,10 @@ class MainActivity : Activity() {
                     // system's own, so this hands the user straight to them.
                     1 -> openNotificationSettings()
                     2 -> openStoreListing()
-                    3 -> openSourceCode()
-                    4 -> showOtherApps()
-                    // 5 is the version line: readable, not actionable.
+                    3 -> openStoreListing()
+                    4 -> openSourceCode()
+                    5 -> showOtherApps()
+                    // 6 is the version line: readable, not actionable.
                 }
             }
             .setNegativeButton(R.string.action_cancel, null)

@@ -68,6 +68,7 @@
     <string name="set_bundle_message">MB में साइज़। गेज छिपाने के लिए खाली छोड़ें।</string>
     <string name="rate_title">ऐप को रेट करें</string>
     <string name="rate_message">अब तक %1$s बचाए गए। अगर यह उपयोगी रहा, तो आपकी रेटिंग दूसरों को ऐप ढूंढने में मदद करती है।</string>
+    <string name="rate_message_plain">अगर यह उपयोगी रहा, तो आपकी रेटिंग दूसरों को ऐप ढूंढने में मदद करती है।</string>
     <string name="rate_yes">रेट करें</string>
     <string name="rate_later">अभी नहीं</string>
     <string name="action_cancel">रद्द करें</string>
@@ -113,4 +114,12 @@
     <string name="empty_filter">इस फ़िल्टर से कोई ऐप मेल नहीं खाता।\nसभी ऐप देखने के लिए “सभी” आज़माएँ।</string>
 
     <string name="settings_notification">सूचना सेटिंग्स</string>
+
+    <!-- Enforcement watchdog and always-on prompt. FINDINGS.md F18. -->
+    <string name="notif_channel_enforcement">ब्लॉकिंग रुक गई</string>
+    <string name="notif_enforcement_down_title">ब्लॉकिंग रुक गई है</string>
+    <string name="notif_enforcement_down_body">आपके नियम अब लागू नहीं हो रहे हैं. ब्लॉकिंग फिर से चालू करने के लिए टैप करें.</string>
+    <string name="banner_always_on_title">ब्लॉकिंग को अपने आप चालू रखें</string>
+    <string name="banner_always_on_body">Android अपडेट या रीस्टार्ट के बाद ब्लॉकिंग फिर से शुरू कर सकता है. इस ऐप के लिए “हमेशा चालू VPN” चालू करें.</string>
+    <string name="banner_always_on_action">VPN सेटिंग खोलें</string>
 </resources>

@@ -64,6 +64,7 @@
     <string name="set_bundle_message">Größe in MB. Leer lassen, um die Anzeige auszublenden.</string>
     <string name="rate_title">App bewerten</string>
     <string name="rate_message">Bisher %1$s gespart. Wenn das nützlich war, hilft eine Bewertung anderen, die App zu finden.</string>
+    <string name="rate_message_plain">Wenn die App nützlich war, hilft eine Bewertung anderen, sie zu finden.</string>
     <string name="rate_yes">Bewerten</string>
     <string name="rate_later">Später</string>
     <string name="action_cancel">Abbrechen</string>
@@ -109,4 +110,12 @@ Suchen Sie „%1$s“ in der Liste und schalten Sie es ein, dann kehren Sie mit 
     <string name="empty_filter">Keine Apps passen zu diesem Filter.\nProbieren Sie „Alle“, um jede App zu sehen.</string>
 
     <string name="settings_notification">Benachrichtigungseinstellungen</string>
+
+    <!-- Enforcement watchdog and always-on prompt. FINDINGS.md F18. -->
+    <string name="notif_channel_enforcement">Blockierung gestoppt</string>
+    <string name="notif_enforcement_down_title">Blockierung wurde gestoppt</string>
+    <string name="notif_enforcement_down_body">Deine Regeln werden nicht mehr durchgesetzt. Tippe, um die Blockierung wieder einzuschalten.</string>
+    <string name="banner_always_on_title">Blockierung von selbst aktiv halten</string>
+    <string name="banner_always_on_body">Android kann die Blockierung nach einem Update oder Neustart wieder starten. Aktiviere „Dauerhaftes VPN“ für diese App.</string>
+    <string name="banner_always_on_action">VPN-Einstellungen öffnen</string>
 </resources>

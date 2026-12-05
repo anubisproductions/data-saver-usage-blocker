@@ -67,6 +67,17 @@ class BlockVpnService : VpnService() {
         private const val TUN_V4 = "10.111.222.1"
         private const val TUN_V6 = "fd00:6e67:6174:6500::1"
 
+        /**
+         * Whether the tunnel the system last built for us is an always-on one.
+         *
+         * Read from VpnService.isAlwaysOn() at establish time, which is API 29+; below that
+         * the state is not observable and this stays false. Only the dashboard's always-on
+         * prompt consults it, and that prompt is itself gated on API 29+ for the same
+         * reason - see EnforcementWatch.alwaysOnPromptDue.
+         */
+        @Volatile var alwaysOn: Boolean = false
+            internal set
+
         @Volatile var isRunning: Boolean = false
             private set(value) {
                 val changed = field != value
@@ -186,6 +197,9 @@ class BlockVpnService : VpnService() {
 
         when (intent?.action) {
             ACTION_STOP -> {
+                // Recorded before teardown: the watchdog must not read this stop as a
+                // failure, or it would warn the user about a switch they just flipped.
+                EnforcementWatch.onUserStopped(this)
                 teardown()
                 stopSelf()
                 return START_NOT_STICKY
@@ -198,6 +212,9 @@ class BlockVpnService : VpnService() {
     override fun onRevoke() {
         Log.w(AttemptLog.TAG, "VPN revoked by the system or another VPN app")
         teardown()
+        // The user did not ask for this - another VPN app took the slot, or the system
+        // withdrew consent. Exactly the case that must not pass unannounced.
+        EnforcementWatch.check(this)
         stopSelf()
     }
 
@@ -280,6 +297,9 @@ class BlockVpnService : VpnService() {
         }
         if (fd == null) {
             Log.e(AttemptLog.TAG, "establish() returned null - is consent granted?")
+            // Silent until F18. The rules are set, the user believes they are enforced, and
+            // the only record of this was a log line.
+            EnforcementWatch.check(this)
             stopSelf()
             return
         }
@@ -300,10 +320,12 @@ class BlockVpnService : VpnService() {
                 applied.size,
             )
         )
+        alwaysOn = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && isAlwaysOn
+        EnforcementWatch.onEngineUp(this)
         AttemptLog.reset()
         Log.i(
             AttemptLog.TAG,
-            "ENGINE-UP net=$kind mode=$mode blocked=${applied.size} packages=${applied.joinToString(",")}"
+            "ENGINE-UP net=$kind mode=$mode blocked=${applied.size} packages=${applied.joinToString(",")} alwaysOn=$alwaysOn"
         )
 
         worker = Thread({ readLoop(fd, mode) }, "datagate-tun").apply {

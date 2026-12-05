@@ -1,0 +1,4 @@
+• Your figures now appear the moment you open the app, instead of 0 B and an empty list while the phone works them out.
+• The app now tells you when blocking has stopped. An update or a restart could switch it off with nothing on screen saying so, while your rules still read "Restricted".
+• Settings can send you to Android's always-on setting, which keeps blocking running by itself.
+• A "Rate this app" row in Settings.

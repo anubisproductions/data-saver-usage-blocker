@@ -70,6 +70,7 @@
     <string name="set_bundle_message">الحجم بالميغابايت. اتركه فارغًا لإخفاء المؤشر.</string>
     <string name="rate_title">تقييم التطبيق</string>
     <string name="rate_message">تم توفير %1$s حتى الآن. إذا كان التطبيق مفيدًا، فتقييمك يساعد آخرين على العثور عليه.</string>
+    <string name="rate_message_plain">إذا كان التطبيق مفيدًا، فتقييمك يساعد آخرين على العثور عليه.</string>
     <string name="rate_yes">تقييم</string>
     <string name="rate_later">ليس الآن</string>
     <string name="action_cancel">إلغاء</string>
@@ -127,4 +128,12 @@
     <string name="empty_filter">لا توجد تطبيقات تطابق هذا المُرشّح.\nجرّب “الكل” لعرض جميع التطبيقات.</string>
 
     <string name="settings_notification">إعدادات الإشعار</string>
+
+    <!-- Enforcement watchdog and always-on prompt. FINDINGS.md F18. -->
+    <string name="notif_channel_enforcement">توقّف الحظر</string>
+    <string name="notif_enforcement_down_title">توقّف الحظر</string>
+    <string name="notif_enforcement_down_body">لم تعد قواعدك مُطبَّقة. اضغط لإعادة تشغيل الحظر.</string>
+    <string name="banner_always_on_title">أبقِ الحظر يعمل تلقائيًا</string>
+    <string name="banner_always_on_body">يستطيع أندرويد إعادة تشغيل الحظر بعد التحديث أو إعادة التشغيل. فعّل “VPN دائم التشغيل” لهذا التطبيق.</string>
+    <string name="banner_always_on_action">فتح إعدادات VPN</string>
 </resources>

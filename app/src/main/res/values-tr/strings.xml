@@ -68,6 +68,7 @@
     <string name="set_bundle_message">MB cinsinden boyut. Göstergeyi gizlemek için boş bırakın.</string>
     <string name="rate_title">Uygulamayı değerlendir</string>
     <string name="rate_message">Şu ana kadar %1$s tasarruf edildi. İşinize yaradıysa, bir değerlendirme başkalarının uygulamayı bulmasına yardımcı olur.</string>
+    <string name="rate_message_plain">Uygulama işinize yaradıysa, bir değerlendirme başkalarının onu bulmasına yardımcı olur.</string>
     <string name="rate_yes">Değerlendir</string>
     <string name="rate_later">Şimdi değil</string>
     <string name="action_cancel">İptal</string>
@@ -75,12 +76,15 @@
     <string name="restrict_bulk_message">Bu döngüde arka planda en çok veriyi bunlar harcadı — toplam %1$s:\n\n%2$s</string>
     <string name="restrict_bulk_confirm">Kısıtla</string>
     <plurals name="restrict_bulk_title">
+        <item quantity="one">%1$d uygulama kısıtlansın mı?</item>
         <item quantity="other">%1$d uygulama kısıtlansın mı?</item>
     </plurals>
     <plurals name="notif_active_wifi">
+        <item quantity="one">Wi‑Fi üzerinde %1$d uygulama kısıtlandı</item>
         <item quantity="other">Wi‑Fi üzerinde %1$d uygulama kısıtlandı</item>
     </plurals>
     <plurals name="notif_active_mobile">
+        <item quantity="one">Mobil veride %1$d uygulama kısıtlandı</item>
         <item quantity="other">Mobil veride %1$d uygulama kısıtlandı</item>
     </plurals>
     <string name="protected_reason_system">Android\'in kendi parçası</string>
@@ -110,4 +114,12 @@ Listede “%1$s” öğesini bulup açın, sonra Geri’ye basarak buraya dönü
     <string name="empty_filter">Bu filtreyle eşleşen uygulama yok.\nTümünü görmek için “Tümü” seçeneğini deneyin.</string>
 
     <string name="settings_notification">Bildirim ayarları</string>
+
+    <!-- Enforcement watchdog and always-on prompt. FINDINGS.md F18. -->
+    <string name="notif_channel_enforcement">Engelleme durdu</string>
+    <string name="notif_enforcement_down_title">Engelleme durdu</string>
+    <string name="notif_enforcement_down_body">Kurallarınız artık uygulanmıyor. Engellemeyi yeniden açmak için dokunun.</string>
+    <string name="banner_always_on_title">Engelleme kendiliğinden açık kalsın</string>
+    <string name="banner_always_on_body">Android, güncelleme veya yeniden başlatmanın ardından engellemeyi yeniden başlatabilir. Bu uygulama için “Her zaman açık VPN” ayarını etkinleştirin.</string>
+    <string name="banner_always_on_action">VPN ayarlarını aç</string>
 </resources>

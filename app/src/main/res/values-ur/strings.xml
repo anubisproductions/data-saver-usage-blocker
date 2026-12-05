@@ -64,6 +64,7 @@
     <string name="set_bundle_message">سائز MB میں۔ گیج چھپانے کے لیے خالی چھوڑ دیں۔</string>
     <string name="rate_title">ایپ کو ریٹ کریں</string>
     <string name="rate_message">اب تک %1$s کی بچت۔ اگر یہ مفید رہا تو آپ کی ریٹنگ دوسروں کو ایپ تلاش کرنے میں مدد دیتی ہے۔</string>
+    <string name="rate_message_plain">اگر یہ مفید رہا تو آپ کی ریٹنگ دوسروں کو ایپ تلاش کرنے میں مدد دیتی ہے۔</string>
     <string name="rate_yes">ریٹ کریں</string>
     <string name="rate_later">ابھی نہیں</string>
     <string name="action_cancel">منسوخ کریں</string>
@@ -109,4 +110,12 @@
     <string name="empty_filter">اس فلٹر سے مطابقت رکھنے والی کوئی ایپ نہیں۔\nتمام ایپس دیکھنے کے لیے “سب” آزمائیں۔</string>
 
     <string name="settings_notification">اطلاعات کی ترتیبات</string>
+
+    <!-- Enforcement watchdog and always-on prompt. FINDINGS.md F18. -->
+    <string name="notif_channel_enforcement">بلاکنگ رک گئی</string>
+    <string name="notif_enforcement_down_title">بلاکنگ رک گئی ہے</string>
+    <string name="notif_enforcement_down_body">آپ کے قواعد اب نافذ نہیں ہو رہے۔ بلاکنگ دوبارہ آن کرنے کے لیے ٹیپ کریں۔</string>
+    <string name="banner_always_on_title">بلاکنگ خود بخود آن رہنے دیں</string>
+    <string name="banner_always_on_body">اپ ڈیٹ یا ری اسٹارٹ کے بعد Android بلاکنگ دوبارہ شروع کر سکتا ہے۔ اس ایپ کے لیے ”ہمیشہ آن VPN“ کو فعال کریں۔</string>
+    <string name="banner_always_on_action">VPN ترتیبات کھولیں</string>
 </resources>

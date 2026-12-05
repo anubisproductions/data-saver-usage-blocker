@@ -125,4 +125,12 @@ Look for “%1$s” in the list and switch it on, then press Back to return here
     <string name="empty_filter">No apps match this filter.\nTry “All” to see every app.</string>
 
     <string name="settings_notification">Notification settings</string>
+
+    <!-- Enforcement watchdog and always-on prompt. FINDINGS.md F18. -->
+    <string name="notif_channel_enforcement">Blocking stopped</string>
+    <string name="notif_enforcement_down_title">Blocking has stopped</string>
+    <string name="notif_enforcement_down_body">Your rules are no longer being enforced. Tap to turn blocking back on.</string>
+    <string name="banner_always_on_title">Keep blocking on by itself</string>
+    <string name="banner_always_on_body">Android can restart blocking after an update or a reboot. Switch on “Always-on VPN” for this app.</string>
+    <string name="banner_always_on_action">Open VPN settings</string>
 </resources>

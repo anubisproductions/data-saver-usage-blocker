@@ -68,6 +68,7 @@
     <string name="set_bundle_message">Ukuran dalam MB. Kosongkan untuk menyembunyikan pengukur.</string>
     <string name="rate_title">Beri rating aplikasi</string>
     <string name="rate_message">%1$s dihemat sejauh ini. Jika bermanfaat, rating membantu orang lain menemukannya.</string>
+    <string name="rate_message_plain">Jika aplikasi ini bermanfaat, rating membantu orang lain menemukannya.</string>
     <string name="rate_yes">Beri rating</string>
     <string name="rate_later">Nanti saja</string>
     <string name="action_cancel">Batal</string>
@@ -110,4 +111,12 @@ Cari “%1$s” di daftar lalu nyalakan, kemudian tekan Kembali untuk kembali ke
     <string name="empty_filter">Tidak ada aplikasi yang cocok dengan filter ini.\nCoba “Semua” untuk melihat seluruh aplikasi.</string>
 
     <string name="settings_notification">Setelan notifikasi</string>
+
+    <!-- Enforcement watchdog and always-on prompt. FINDINGS.md F18. -->
+    <string name="notif_channel_enforcement">Pemblokiran berhenti</string>
+    <string name="notif_enforcement_down_title">Pemblokiran telah berhenti</string>
+    <string name="notif_enforcement_down_body">Aturan Anda tidak lagi diterapkan. Ketuk untuk menyalakan pemblokiran lagi.</string>
+    <string name="banner_always_on_title">Biarkan pemblokiran menyala sendiri</string>
+    <string name="banner_always_on_body">Android dapat menyalakan ulang pemblokiran setelah pembaruan atau mulai ulang. Aktifkan “VPN selalu aktif” untuk aplikasi ini.</string>
+    <string name="banner_always_on_action">Buka setelan VPN</string>
 </resources>

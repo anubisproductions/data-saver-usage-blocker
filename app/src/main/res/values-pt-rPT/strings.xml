@@ -64,6 +64,7 @@
     <string name="set_bundle_message">Tamanho em MB. Deixe vazio para ocultar o indicador.</string>
     <string name="rate_title">Avaliar a aplicação</string>
     <string name="rate_message">%1$s poupados até agora. Se foi útil, uma avaliação ajuda outras pessoas a encontrar a aplicação.</string>
+    <string name="rate_message_plain">Se a aplicação foi útil, uma avaliação ajuda outras pessoas a encontrá-la.</string>
     <string name="rate_yes">Avaliar</string>
     <string name="rate_later">Agora não</string>
     <string name="action_cancel">Cancelar</string>
@@ -109,4 +110,12 @@ Procure “%1$s” na lista e ative, depois toque em Voltar para regressar aqui.
     <string name="empty_filter">Nenhuma aplicação corresponde a este filtro.\nExperimente “Todas” para as ver todas.</string>
 
     <string name="settings_notification">Definições de notificação</string>
+
+    <!-- Enforcement watchdog and always-on prompt. FINDINGS.md F18. -->
+    <string name="notif_channel_enforcement">Bloqueio parado</string>
+    <string name="notif_enforcement_down_title">O bloqueio parou</string>
+    <string name="notif_enforcement_down_body">As suas regras já não estão a ser aplicadas. Toque para voltar a ligar o bloqueio.</string>
+    <string name="banner_always_on_title">Manter o bloqueio ligado sozinho</string>
+    <string name="banner_always_on_body">O Android pode reiniciar o bloqueio após uma atualização ou um reinício. Ative a “VPN sempre ativa” para esta aplicação.</string>
+    <string name="banner_always_on_action">Abrir definições de VPN</string>
 </resources>

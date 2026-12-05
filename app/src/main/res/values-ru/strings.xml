@@ -68,6 +68,7 @@
     <string name="set_bundle_message">Размер в МБ. Оставьте пустым, чтобы скрыть шкалу.</string>
     <string name="rate_title">Оценить приложение</string>
     <string name="rate_message">Сэкономлено %1$s. Если приложение пригодилось, оценка поможет другим его найти.</string>
+    <string name="rate_message_plain">Если приложение пригодилось, оценка поможет другим его найти.</string>
     <string name="rate_yes">Оценить</string>
     <string name="rate_later">Не сейчас</string>
     <string name="action_cancel">Отмена</string>
@@ -119,4 +120,12 @@
     <string name="empty_filter">Нет приложений, соответствующих этому фильтру.\nВыберите «Все», чтобы увидеть все приложения.</string>
 
     <string name="settings_notification">Настройки уведомлений</string>
+
+    <!-- Enforcement watchdog and always-on prompt. FINDINGS.md F18. -->
+    <string name="notif_channel_enforcement">Блокировка остановлена</string>
+    <string name="notif_enforcement_down_title">Блокировка остановлена</string>
+    <string name="notif_enforcement_down_body">Ваши правила больше не применяются. Нажмите, чтобы снова включить блокировку.</string>
+    <string name="banner_always_on_title">Пусть блокировка включается сама</string>
+    <string name="banner_always_on_body">Android может перезапускать блокировку после обновления или перезагрузки. Включите «Постоянный VPN» для этого приложения.</string>
+    <string name="banner_always_on_action">Открыть настройки VPN</string>
 </resources>

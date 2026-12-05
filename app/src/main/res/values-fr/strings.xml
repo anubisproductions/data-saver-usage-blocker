@@ -68,6 +68,7 @@
     <string name="set_bundle_message">Taille en Mo. Laissez vide pour masquer la jauge.</string>
     <string name="rate_title">Noter l’application</string>
     <string name="rate_message">%1$s économisés jusqu’ici. Si cela vous a servi, une note aide d’autres personnes à trouver l’application.</string>
+    <string name="rate_message_plain">Si l’application vous a servi, une note aide d’autres personnes à la trouver.</string>
     <string name="rate_yes">Noter</string>
     <string name="rate_later">Pas maintenant</string>
     <string name="action_cancel">Annuler</string>
@@ -113,4 +114,12 @@ Cherchez « %1$s » dans la liste et activez-le, puis appuyez sur Retour pour re
     <string name="empty_filter">Aucune application ne correspond à ce filtre.\nEssayez « Toutes » pour les voir toutes.</string>
 
     <string name="settings_notification">Paramètres de notification</string>
+
+    <!-- Enforcement watchdog and always-on prompt. FINDINGS.md F18. -->
+    <string name="notif_channel_enforcement">Blocage arrêté</string>
+    <string name="notif_enforcement_down_title">Le blocage s’est arrêté</string>
+    <string name="notif_enforcement_down_body">Vos règles ne sont plus appliquées. Appuyez pour réactiver le blocage.</string>
+    <string name="banner_always_on_title">Garder le blocage actif tout seul</string>
+    <string name="banner_always_on_body">Android peut relancer le blocage après une mise à jour ou un redémarrage. Activez « VPN toujours activé » pour cette application.</string>
+    <string name="banner_always_on_action">Ouvrir les paramètres VPN</string>
 </resources>

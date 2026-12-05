@@ -125,5 +125,14 @@
             </intent-filter>
         </receiver>
 
+        <!--
+            The enforcement watchdog (FINDINGS.md F18). No intent-filter: it is reached
+            only by the app's own explicit PendingIntent from AlarmManager, so there is
+            nothing to export and nothing for another app to trigger.
+        -->
+        <receiver
+            android:name=".EnforcementWatchReceiver"
+            android:exported="false" />
+
     </application>
 </manifest>
